@@ -13,10 +13,19 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect(`/login?error=${encodeURIComponent("Invalid email or password")}`);
 
-  // Admins land in the admin portal unless they explicitly requested
-  // another destination (e.g. a protected page they were sent to).
-  if (!requestedNext && email === "admin@breedlink.example.com") {
-    redirect("/admin/overview");
+  // The login form always posts a hidden `next` field defaulting to
+  // /dashboard, so treat that default as "no explicit destination".
+  // Admins then land in the admin portal; a real protected-page redirect
+  // (e.g. /cats/123) still wins.
+  const wantsDefaultDestination = !requestedNext || requestedNext === "/dashboard";
+  if (wantsDefaultDestination) {
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user?.id ?? "")
+      .single();
+    if (profile?.role === "admin") redirect("/admin/overview");
   }
 
   redirect(requestedNext.startsWith("/") ? requestedNext : "/dashboard");

@@ -8,7 +8,7 @@ import { CatMarkIcon } from "@/components/icons";
 export const instant = false;
 
 type VerificationsPageProps = {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; reviewed?: string }>;
 };
 
 const FILTERS = [
@@ -24,6 +24,8 @@ export default async function AdminVerificationsPage({ searchParams }: Verificat
   const status = FILTERS.some((f) => f.value === params.status && f.value !== "")
     ? params.status!
     : "pending";
+  const reviewed =
+    params.reviewed === "verified" ? "verified" : params.reviewed === "rejected" ? "rejected" : null;
 
   const supabase = await createClient();
 
@@ -52,6 +54,19 @@ export default async function AdminVerificationsPage({ searchParams }: Verificat
           Review each vaccination certificate. Verified cats become visible in Discover.
         </p>
       </div>
+
+      {reviewed ? (
+        <p
+          role="status"
+          className={`mb-4 rounded-md border px-4 py-2.5 text-sm ${
+            reviewed === "verified"
+              ? "border-success/30 bg-success-bg text-success"
+              : "border-danger/30 bg-danger-bg text-danger"
+          }`}
+        >
+          Certificate {reviewed === "verified" ? "verified" : "rejected"} — the cat has left the pending queue.
+        </p>
+      ) : null}
 
       <div className="mb-4 flex flex-wrap gap-1 rounded-md bg-surface-alt p-1">
         {FILTERS.map((filter) => (

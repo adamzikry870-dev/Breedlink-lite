@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath, refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/guards";
 
@@ -49,16 +50,29 @@ export async function reviewCertificate(
   revalidatePath("/admin/rejected");
   revalidatePath("/admin/cats");
   revalidatePath("/admin/history");
-  revalidatePath(`/admin/verifications/${catId}`);
   revalidatePath("/dashboard");
   revalidatePath("/discover");
   revalidatePath(`/cats/${catId}`);
-  // Re-run the current route so the reviewed card leaves the queue in place.
-  refresh();
 }
 
+/**
+ * Form-facing wrapper for the review decision. Redirects back to the
+ * verification queue with a flash message so the admin sees the decision
+ * landed instead of a stale detail page that no longer reflects the queue.
+ */
 export async function reviewCertificateAction(formData: FormData): Promise<void> {
-  await reviewCertificate(formData);
+  const result = await reviewCertificate(formData);
+  const catId = String(formData.get("cat_id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+
+  if (result?.error) {
+    // keep the admin on the review page to see what went wrong
+    if (catId) revalidatePath(`/admin/verifications/${catId}`);
+    return;
+  }
+
+  revalidatePath(`/admin/verifications/${catId}`);
+  redirect(`/admin/verifications?reviewed=${decision === "verified" ? "verified" : "rejected"}`);
 }
 
 /**
