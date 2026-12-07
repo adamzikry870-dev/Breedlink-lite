@@ -24,7 +24,6 @@ type Account = {
   password: string;
   fullName: string;
   phone: string;
-  university: string;
   role: "owner" | "admin";
 };
 
@@ -34,7 +33,6 @@ const ACCOUNTS: Account[] = [
     password: "Judge1234!",
     fullName: "Hackathon Judge",
     phone: "+60 11-234 5678",
-    university: "Universiti Kebangsaan Malaysia",
     role: "owner",
   },
   {
@@ -42,7 +40,6 @@ const ACCOUNTS: Account[] = [
     password: "Admin1234!",
     fullName: "BreedLink Admin",
     phone: "+60 12-345 6789",
-    university: "Universiti Kebangsaan Malaysia",
     role: "admin",
   },
   {
@@ -50,7 +47,6 @@ const ACCOUNTS: Account[] = [
     password: "Demo1234!",
     fullName: "Nur Aisyah",
     phone: "+60 13-444 5555",
-    university: "Universiti Kebangsaan Malaysia",
     role: "owner",
   },
   {
@@ -58,7 +54,6 @@ const ACCOUNTS: Account[] = [
     password: "Demo1234!",
     fullName: "Tan Mei Ling",
     phone: "+60 17-888 9999",
-    university: "Universiti Malaya",
     role: "owner",
   },
   {
@@ -66,7 +61,6 @@ const ACCOUNTS: Account[] = [
     password: "Demo1234!",
     fullName: "Ahmad Farid",
     phone: "+60 19-222 3333",
-    university: "Universiti Putra Malaysia",
     role: "owner",
   },
 ];
@@ -130,7 +124,6 @@ async function main() {
       id: data.user.id,
       full_name: account.fullName,
       phone: account.phone,
-      university: account.university,
       role: account.role,
     });
     if (profileError) throw new Error(`Failed to profile ${account.email}: ${profileError.message}`);

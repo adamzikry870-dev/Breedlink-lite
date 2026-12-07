@@ -21,7 +21,11 @@ export async function sendMatchRequest(formData: FormData): Promise<RequestActio
   const supabase = await createClient();
 
   // Fetch the target cat first to return a friendly error when RLS hides it.
-  const { data: target } = await supabase.from("cats").select("id, name").eq("id", toCatId).single();
+  const { data: target } = await supabase
+    .from("cats")
+    .select("id, name, owner_id")
+    .eq("id", toCatId)
+    .single();
   if (!target) return { error: "This cat is not available for matching." };
 
   const { data: fromCat } = await supabase
@@ -36,7 +40,7 @@ export async function sendMatchRequest(formData: FormData): Promise<RequestActio
     from_cat_id: fromCatId,
     to_cat_id: toCatId,
     from_owner_id: session.userId,
-    to_owner_id: (await supabase.from("cats").select("owner_id").eq("id", toCatId).single()).data?.owner_id,
+    to_owner_id: target.owner_id,
     message,
     status: "pending",
   });

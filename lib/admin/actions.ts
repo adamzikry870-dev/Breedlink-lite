@@ -121,7 +121,3 @@ export async function adminUpdateCat(
   revalidatePath(`/admin/verifications/${catId}`);
   revalidatePath(`/cats/${catId}`);
 }
-
-export async function adminUpdateCatAction(formData: FormData): Promise<void> {
-  await adminUpdateCat(formData);
-}

@@ -3,11 +3,12 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/auth/redirects";
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const requestedNext = String(formData.get("next") ?? "");
+  const requestedNext = safeNextPath(String(formData.get("next") ?? ""));
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -28,7 +29,7 @@ export async function login(formData: FormData) {
     if (profile?.role === "admin") redirect("/admin/overview");
   }
 
-  redirect(requestedNext.startsWith("/") ? requestedNext : "/dashboard");
+  redirect(safeNextPath(requestedNext));
 }
 
 export async function signup(formData: FormData) {

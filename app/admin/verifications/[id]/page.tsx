@@ -41,6 +41,7 @@ export default async function VerificationDetailPage({ params }: VerificationDet
 
   const isImage = certUrl && /\.(jpe?g|png|webp)$/i.test(cat.vaccination_cert_url ?? "");
   const isPending = cat.vaccination_status === "pending";
+  const age = cat.birth_date ? await calculateAge(cat.birth_date) : null;
 
   return (
     <div>
@@ -96,7 +97,7 @@ export default async function VerificationDetailPage({ params }: VerificationDet
               </div>
               <div>
                 <dt className="text-xs text-muted">Age</dt>
-                <dd className="text-ink">{cat.birth_date ? calculateAge(cat.birth_date) : "—"}</dd>
+                <dd className="text-ink">{age ?? "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Location</dt>

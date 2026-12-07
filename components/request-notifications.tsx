@@ -66,11 +66,16 @@ export function RequestNotifications({ userId }: { userId: string }) {
         { event: "UPDATE", schema: "public", table: "match_requests" },
         (payload) => {
           const row = payload.new as RequestRow;
-          const old = payload.old as Partial<RequestRow>;
+          const oldStatus = (payload.old as Partial<RequestRow> | undefined)?.status;
           // Toast the sender when their request is accepted/declined; never
           // toast for the viewer's own action (recipient deciding, sender
-          // cancelling). The badge refresh runs either way.
-          if (old.status !== row.status && row.status !== "pending" && row.to_owner_id !== userId) {
+          // cancelling). When the old row is not delivered (replica identity
+          // not FULL), fall back to only toast non-pending statuses for the
+          // sender. The badge refresh runs either way.
+          const becameNonPending = oldStatus !== undefined
+            ? oldStatus !== row.status && row.status !== "pending"
+            : row.status !== "pending";
+          if (becameNonPending && row.to_owner_id !== userId) {
             if (row.status === "accepted") pushToast("Your match request was accepted! 🎉");
             if (row.status === "declined") pushToast("Your match request was declined");
           }
