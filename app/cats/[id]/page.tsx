@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { VerificationBadge } from "@/components/status-badge";
 import { MatchRequestForm } from "@/components/match-request-form";
 import { deactivateCatAction } from "@/lib/cats/actions";
+import { DeleteCatButton } from "@/components/delete-cat-button";
 import { getSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { calculateAge } from "@/lib/cat-utils";
@@ -171,6 +172,11 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
                     </button>
                   </form>
                 ) : null}
+                <DeleteCatButton
+                  catId={cat.id}
+                  catName={cat.name}
+                  className="rounded-md border border-danger/30 bg-surface px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                />
                 <p className="text-xs text-muted-2">
                   {cat.vaccination_status === "pending"
                     ? "Waiting for admin verification — hidden from Discover."

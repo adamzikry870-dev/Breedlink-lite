@@ -152,6 +152,63 @@ export async function updateCat(formData: FormData): Promise<void | ActionResult
   }
 }
 
+function storagePathFromPublicUrl(url: string, bucket: string): string | null {
+  try {
+    const { pathname } = new URL(url);
+    const marker = `/object/public/${bucket}/`;
+    const index = pathname.indexOf(marker);
+    if (index === -1) return null;
+    return decodeURIComponent(pathname.slice(index + marker.length));
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteCatAction(formData: FormData): Promise<void> {
+  await deleteCat(formData);
+}
+
+export async function deleteCat(formData: FormData): Promise<ActionResult | void> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const catId = String(formData.get("cat_id") ?? "");
+  if (!catId) return { error: "Missing cat id." };
+
+  const supabase = await createClient();
+
+  const { data: cat } = await supabase
+    .from("cats")
+    .select("owner_id, photo_url, vaccination_cert_url")
+    .eq("id", catId)
+    .single();
+
+  if (!cat || cat.owner_id !== session.userId) {
+    return { error: "Cat not found." };
+  }
+
+  const { error } = await supabase
+    .from("cats")
+    .delete()
+    .eq("id", catId)
+    .eq("owner_id", session.userId);
+
+  if (error) return { error: "Could not delete this cat." };
+
+  // Best-effort cleanup of uploaded files; match requests cascade in Postgres.
+  const photoPath = cat.photo_url ? storagePathFromPublicUrl(cat.photo_url, "cat-photos") : null;
+  if (photoPath) {
+    await supabase.storage.from("cat-photos").remove([photoPath]);
+  }
+  if (cat.vaccination_cert_url) {
+    await supabase.storage.from("vaccination-certs").remove([cat.vaccination_cert_url]);
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/discover");
+  redirect("/dashboard");
+}
+
 export async function deactivateCatAction(formData: FormData): Promise<void> {
   await deactivateCat(formData);
 }

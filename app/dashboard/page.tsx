@@ -6,6 +6,7 @@ import { VerificationBadge, RequestBadge } from "@/components/status-badge";
 import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { CatIcon } from "@/components/icons";
+import { DeleteCatButton } from "@/components/delete-cat-button";
 
 export const instant = false;
 
@@ -46,44 +47,56 @@ export default async function DashboardPage() {
         {cats && cats.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cats.map((cat) => (
-              <Link
+              <div
                 key={cat.id}
-                href={`/cats/${cat.id}`}
-                className="group overflow-hidden rounded-lg border border-border bg-surface shadow-[0_2px_10px_rgba(48,40,32,0.04)] transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group relative overflow-hidden rounded-lg border border-border bg-surface shadow-[0_2px_10px_rgba(48,40,32,0.04)] transition-colors hover:border-accent/50"
               >
-                <div className="relative aspect-[4/3] bg-surface-alt">
-                  {cat.photo_url ? (
-                    <Image
-                      src={cat.photo_url}
-                      alt={cat.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-muted-2">
-                      <CatIcon className="h-8 w-8" />
+                <Link
+                  href={`/cats/${cat.id}`}
+                  className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <div className="relative aspect-[4/3] bg-surface-alt">
+                    {cat.photo_url ? (
+                      <Image
+                        src={cat.photo_url}
+                        alt={cat.name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-muted-2">
+                        <CatIcon className="h-8 w-8" />
+                      </div>
+                    )}
+                    <div className="absolute right-2 top-2">
+                      <VerificationBadge status={cat.vaccination_status} />
                     </div>
-                  )}
-                  <div className="absolute right-2 top-2">
-                    <VerificationBadge status={cat.vaccination_status} />
                   </div>
-                </div>
-                <div className="p-4">
-                  <h2 className="font-serif text-lg font-medium text-ink group-hover:underline">{cat.name}</h2>
-                  <p className="mt-0.5 text-sm text-muted">
-                    {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted">
-                    {cat.city}, {cat.state}
-                  </p>
-                  {cat.vaccination_status === "rejected" ? (
-                    <p className="mt-2 text-xs text-danger">
-                      Certificate was rejected — edit the cat to upload a new one.
+                  <div className="p-4">
+                    <h2 className="font-serif text-lg font-medium text-ink group-hover:underline">{cat.name}</h2>
+                    <p className="mt-0.5 text-sm text-muted">
+                      {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
                     </p>
-                  ) : null}
+                    <p className="mt-0.5 text-sm text-muted">
+                      {cat.city}, {cat.state}
+                    </p>
+                    {cat.vaccination_status === "rejected" ? (
+                      <p className="mt-2 text-xs text-danger">
+                        Certificate was rejected — edit the cat to upload a new one.
+                      </p>
+                    ) : null}
+                  </div>
+                </Link>
+                <div className="absolute bottom-2 right-2">
+                  <DeleteCatButton
+                    catId={cat.id}
+                    catName={cat.name}
+                    label="Delete"
+                    className="rounded-md border border-danger/30 bg-surface px-2.5 py-1 text-xs font-medium text-danger shadow-sm transition-colors hover:bg-danger-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  />
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         ) : (
