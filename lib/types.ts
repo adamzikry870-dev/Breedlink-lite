@@ -7,7 +7,6 @@ export type Profile = {
   id: string;
   full_name: string;
   phone: string | null;
-  university: string | null;
   role: UserRole;
   created_at: string;
 };

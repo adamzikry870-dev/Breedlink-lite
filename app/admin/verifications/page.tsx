@@ -40,7 +40,7 @@ export default async function AdminVerificationsPage({ searchParams }: Verificat
   const { data: cats } = await query;
   const ownerIds = [...new Set((cats ?? []).map((cat) => cat.owner_id))];
   const { data: owners } = ownerIds.length
-    ? await supabase.from("profiles").select("id, full_name, university").in("id", ownerIds)
+    ? await supabase.from("profiles").select("id, full_name").in("id", ownerIds)
     : { data: [] as never[] };
   const ownerMap = new Map((owners ?? []).map((owner) => [owner.id, owner]));
 
@@ -139,9 +139,6 @@ export default async function AdminVerificationsPage({ searchParams }: Verificat
                     </td>
                     <td className="hidden px-4 py-3 lg:table-cell">
                       <span className="text-ink">{owner?.full_name ?? "—"}</span>
-                      {owner?.university ? (
-                        <span className="block text-xs text-muted">{owner.university}</span>
-                      ) : null}
                     </td>
                     <td className="hidden px-4 py-3 text-muted lg:table-cell">
                       {cat.city}, {cat.state}

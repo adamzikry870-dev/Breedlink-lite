@@ -26,7 +26,7 @@ export default async function VerificationDetailPage({ params }: VerificationDet
 
   const { data: owner } = await supabase
     .from("profiles")
-    .select("id, full_name, university, phone, created_at")
+    .select("id, full_name, phone, created_at")
     .eq("id", cat.owner_id)
     .single();
 
@@ -112,9 +112,6 @@ export default async function VerificationDetailPage({ params }: VerificationDet
           <div className="border-t border-border px-4 py-3">
             <h3 className="text-xs font-medium uppercase tracking-[0.08em] text-muted">Owner</h3>
             <p className="mt-1.5 text-sm font-medium text-ink">{owner?.full_name ?? "Unknown"}</p>
-            {owner?.university ? (
-              <p className="text-sm text-muted">{owner.university}</p>
-            ) : null}
             <p className="mt-1 text-xs text-muted-2">
               Member since{" "}
               {owner

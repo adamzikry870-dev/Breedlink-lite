@@ -77,21 +77,6 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
                 Shared with the other owner only after they accept a match.
               </p>
             </div>
-            <div>
-              <label htmlFor="university" className={labelClass}>
-                University
-              </label>
-              <input
-                id="university"
-                name="university"
-                type="text"
-                required
-                defaultValue={existing?.university ?? ""}
-                placeholder="e.g. Universiti Kebangsaan Malaysia"
-                autoComplete="organization"
-                className={inputClass}
-              />
-            </div>
             <button
               type="submit"
               className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

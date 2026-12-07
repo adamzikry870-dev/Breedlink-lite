@@ -33,8 +33,8 @@ export async function requireProfile(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const { full_name: fullName, phone, university } = session.profile ?? {};
-  const onboarded = Boolean(fullName && phone && university);
+  const { full_name: fullName, phone } = session.profile ?? {};
+  const onboarded = Boolean(fullName && phone);
   if (!onboarded) redirect("/onboarding");
 
   return session;

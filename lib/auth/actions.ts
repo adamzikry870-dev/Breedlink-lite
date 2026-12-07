@@ -82,15 +82,14 @@ export async function saveOnboarding(formData: FormData) {
 
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const university = String(formData.get("university") ?? "").trim();
 
-  if (!fullName || !phone || !university) {
+  if (!fullName || !phone) {
     redirect("/onboarding?error=Please fill in all fields");
   }
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName, phone, university })
+    .update({ full_name: fullName, phone })
     .eq("id", user.id);
 
   if (error) redirect("/onboarding?error=Could not save your profile. Please try again.");

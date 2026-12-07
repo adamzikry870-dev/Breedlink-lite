@@ -8,7 +8,7 @@ BreedLink Lite is a web app built for **ILMUcode: Jom Bina Build Week**. Cat own
 
 ## What's inside
 
-- **Auth** — email/password signup, login, logout, and an onboarding step (full name, phone, university).
+- **Auth** — email/password signup, login, logout, and an onboarding step (full name, phone).
 - **Cat profiles** — name, breed, sex, birth date, city, state, description, photo, and a vaccination certificate uploaded to Supabase Storage.
 - **Verification** — new cats start as `pending`; only admin-verified cats appear in Discover.
 - **Discover** — browse verified cats, filter by breed, sex, and state, and see a compatibility score with a short explanation.
